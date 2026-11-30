@@ -43,3 +43,18 @@ test('M1 a shared Copilot chat shows its tool, STOPPED where the tool cut it off
   await noHorizontalScroll(page)
   expect(bad).toEqual([])
 })
+
+test('M2 a shared Cursor chat shows Cursor on its volume', async ({ page, request }) => {
+  const r = await request.put('/v1/chats/cu-mixed-1', {
+    headers: { authorization: `Bearer ${tokens().bob}`, 'if-match': '*' },
+    data: {
+      project: 'payments', head: 'Cache the exchange rates for a minute', started_at: now - 10 * 60e3, ended_at: now - 5 * 60e3, tool: 'Cursor', mask: 1,
+      turns: [{ id: 'cu-mixed-1-0', at: now - 10 * 60e3, line: 'Cache the exchange rates for a minute', passages: ['Cache the exchange rates for a minute\n\nAdded a 60 second cache in front of the rates call.'] }],
+    },
+  })
+  expect(r.ok(), await r.text()).toBeTruthy()
+  await login(page, 'alice', '/')
+  const vol = page.getByRole('region', { name: 'Latest volumes' }).getByRole('article', { name: 'Chat by bob' }).filter({ hasText: 'Cache the exchange rates' })
+  await expect(vol).toContainText('Cursor')
+  await expect(vol).not.toContainText('STOPPED')
+})

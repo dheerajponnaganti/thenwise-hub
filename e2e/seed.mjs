@@ -1,5 +1,5 @@
 // Fills a fresh team folder before the server starts. The server's own code runs here with a moved clock,
-// so the cards are filed in different months. Set THENWISE_SRC to the thenwise checkout (0.1.12 or later).
+// so the cards are filed in different months. Set THENWISE_SRC to the thenwise checkout (0.3.2 or later).
 import { pathToFileURL } from 'node:url'
 import { join } from 'node:path'
 
