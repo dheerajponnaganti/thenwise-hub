@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { api } from '../api/client'
 import { stampDate } from '../api/format'
 
-const ACTIONS = ['invite.create', 'member.join', 'member.update', 'member.remove', 'member.rotate', 'member.make_owner', 'settings.update', 'note.edit', 'note.retire', 'note.supersede', 'note.pin', 'note.unpin', 'note.approve', 'denied']
+const ACTIONS = ['invite.create', 'member.join', 'member.update', 'member.remove', 'member.rotate', 'member.make_owner', 'settings.update', 'note.edit', 'note.retire', 'note.supersede', 'note.pin', 'note.unpin', 'note.approve', 'project.share', 'project.status', 'chat.share', 'chat.read', 'chat.quota', 'chat.retention', 'denied']
 const time = (ms: number) => new Date(ms).toISOString().slice(11, 16)
 
 /** The ledger: the audit log as dated lines, and the most-read cards. */

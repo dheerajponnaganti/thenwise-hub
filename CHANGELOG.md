@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.1 Reserve desk
+
+- Members and Settings follow the server's role rules since thenwise 0.3.2. An admin sees no stamps on another admin, can rotate their own token, and cannot invite or promote an admin. Settings show read-only to an admin, since only the owner changes them. Before, these buttons ended in "forbidden".
+- Activity can filter by the chat and project actions: shares, reads, pauses, quota and retention.
+- README: Cursor joins the tools Thenwise remembers.
+- The API types follow thenwise 0.4.1. The wire format is unchanged.
+- CI runs the browser tests against thenwise 0.4.1, with a Cursor chat on the shelf.
+
 ## 0.5.0 Mixed shelves
 
 - A shared chat shows the tool it was written in, such as Claude Code or Copilot, on its volume and spine. Needs thenwise 0.2.0 or later to send it; older chats show no tool.

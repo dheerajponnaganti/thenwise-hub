@@ -796,7 +796,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Removes a member, keeping or deleting their notes. The owner cannot be removed. Needs the admin role. */
+        /** Removes a member, keeping or deleting their notes. The owner cannot be removed. Needs the admin role; removing an admin needs the owner. */
         delete: {
             parameters: {
                 query: {
@@ -829,7 +829,7 @@ export interface paths {
         };
         options?: never;
         head?: never;
-        /** Changes a member's role, expiry or disabled flag. The owner cannot be changed. Needs the admin role. */
+        /** Changes a member's role, expiry or disabled flag. The owner cannot be changed. Needs the admin role; changing an admin, or giving the admin role, needs the owner. */
         patch: {
             parameters: {
                 query?: never;
@@ -873,7 +873,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Gives a member a new token, shown once. The old token and sessions stop at once. Needs the admin role. */
+        /** Gives a member a new token, shown once. The old token and sessions stop at once. A member with no expiry gets one year. Your own needs no role; another member's needs the admin role, and an admin's needs the owner. */
         post: {
             parameters: {
                 query?: never;
@@ -986,7 +986,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Changes the team's name or the review queue. Needs the admin role. */
+        /** Changes the team's name or the review queue. Needs the owner role. */
         patch: {
             parameters: {
                 query?: never;
@@ -1029,7 +1029,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Creates an invite code, shown once. Needs the admin role. */
+        /** Creates an invite code, shown once. Needs the admin role; an admin invite needs the owner. */
         post: {
             parameters: {
                 query?: never;
@@ -1406,7 +1406,7 @@ export interface paths {
         };
         put?: never;
         post?: never;
-        /** An admin unshares a member's chat (a member's own goes through the one-segment path). Audited as chat.admin_unshare. Needs the admin role. */
+        /** An admin unshares the chat of an editor, member or viewer, and the owner anyone's (a member's own goes through the one-segment path). Audited as chat.admin_unshare. Needs the admin role. */
         delete: {
             parameters: {
                 query?: {
@@ -1541,7 +1541,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Unshares every chat of a project of a member, with tombs. The member or an admin. */
+        /** Unshares every chat of a project of a member, with tombs. The member, an admin for an editor, member or viewer, or the owner. */
         delete: {
             parameters: {
                 query?: never;
@@ -1570,7 +1570,7 @@ export interface paths {
         };
         options?: never;
         head?: never;
-        /** Sets a project's status to paused or active (the owner's client calls this on pause and resume). The member or an admin. */
+        /** Sets a project's status to paused or active (the owner's client calls this on pause and resume). The member, an admin for an editor, member or viewer, or the owner. */
         patch: {
             parameters: {
                 query?: never;
@@ -1644,7 +1644,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Sets chat_retention_days: the daily sweep deletes chats that ended earlier, with tombs. null keeps chats until their owners unshare. Needs the admin role. */
+        /** Sets chat_retention_days: the daily sweep deletes chats that ended earlier, with tombs. null keeps chats until their owners unshare. Needs the owner role. */
         patch: {
             parameters: {
                 query?: never;

@@ -23,7 +23,7 @@ thenwise team serve --dir ./team-data --console ./dist
 thenwise team invite alice --dir ./team-data   # prints the first member's token
 ```
 
-[Thenwise](https://github.com/dheerajponnaganti/thenwise) gives Claude Code, Copilot CLI, Codex and Antigravity one memory, and Thenwise Teams lets a team share the parts that matter, whichever tool each person uses. The Hub is where people read it.
+[Thenwise](https://github.com/dheerajponnaganti/thenwise) gives Claude Code, Copilot CLI, Codex, Antigravity and Cursor one memory, and Thenwise Teams lets a team share the parts that matter, whichever tool each person uses. The Hub is where people read it.
 
 Every shared note becomes an index card with a call number, a date stamp and its full circulation history. Every shared chat becomes a bound volume you read leaf by leaf. Each project is a drawer. Search runs across the whole cabinet. Admins sit at the librarian's desk, approve new cards, and keep the shelves tidy.
 
@@ -90,7 +90,7 @@ The end-to-end tests need a clone of [thenwise](https://github.com/dheerajponnag
 
 ## Compatibility
 
-Thenwise Hub 0.x needs `thenwise >= 0.1.12` (Teams API v1). The chat screens need `thenwise >= 0.1.17` (Teams API 1.1) and stay away on an older server. A Hub on another host needs `thenwise >= 0.1.23`. The Hub has its own version numbers.
+Thenwise Hub 0.x needs `thenwise >= 0.1.12` (Teams API v1). The chat screens need `thenwise >= 0.1.17` (Teams API 1.1) and stay away on an older server. A Hub on another host needs `thenwise >= 0.1.23`. Members and Settings follow the role rules of `thenwise >= 0.3.2`: only the owner acts on admins and changes team settings. The Hub has its own version numbers.
 
 ## Join the reading room
 

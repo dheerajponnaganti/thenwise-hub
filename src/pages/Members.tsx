@@ -7,14 +7,19 @@ import { stampDate } from '../api/format'
 import { Ledger, LedgerCell, LedgerRow, Stamp } from '../catalog'
 import { Confirm, Sheet } from '../catalog/Confirm'
 import { SlipOnce } from '../catalog/SlipOnce'
+import { useMe } from '../auth'
 
 const ROLES = ['viewer', 'member', 'editor', 'admin']
+// Mirrors the server: only the owner acts on admins or gives the admin role. Anyone rotates their own token.
+const rolesFor = (owner: boolean) => (owner ? ROLES : ROLES.filter((r) => r !== 'admin'))
 const DAY = 864e5
 type Action = { kind: 'role' | 'expiry' | 'rotate' | 'remove'; m: Member }
 
 /** The circulation desk ledger: everyone on the team, and the stamps an admin uses on them. */
 export function Members() {
   const qc = useQueryClient()
+  const me = useMe()
+  const owner = me.role === 'owner'
   const members = useQuery({ queryKey: ['members'], queryFn: api.members })
   // The shares column is a bonus. A server without chats leaves it as a dash.
   const shared = useQuery({ queryKey: ['shared'], queryFn: api.sharedProjects, retry: false })
@@ -43,7 +48,7 @@ export function Members() {
               <LedgerCell label="Last seen" className="mono">{stampDate(m.last_seen)}</LedgerCell>
               <LedgerCell label="Shares" className="mono">{shared.data ? (({ projects, chats, bytes }) => (chats ? `${projects} ${projects === 1 ? 'project' : 'projects'}, ${chats} ${chats === 1 ? 'chat' : 'chats'}, ${byteLabel(bytes)}` : 'none'))(sharesOf(shared.data, m.name)) : '-'}</LedgerCell>
               <LedgerCell label="Stamps" className="tray-cell">
-                {!m.disabled && m.role !== 'owner' && (
+                {!m.disabled && m.role !== 'owner' && (owner || m.role !== 'admin') && (
                   <>
                     <button type="button" className="stamp" aria-label={`Change role of ${m.name}`} onClick={() => setAction({ kind: 'role', m })}>Role</button>
                     <button type="button" className="stamp" aria-label={`Set expiry of ${m.name}`} onClick={() => setAction({ kind: 'expiry', m })}>Expiry</button>
@@ -51,14 +56,17 @@ export function Members() {
                     <button type="button" className="stamp red" aria-label={`Remove ${m.name}`} onClick={() => setAction({ kind: 'remove', m })}>Remove</button>
                   </>
                 )}
+                {!m.disabled && !owner && m.id === me.id && (
+                  <button type="button" className="stamp" aria-label={`Rotate token of ${m.name}`} onClick={() => setAction({ kind: 'rotate', m })}>Rotate</button>
+                )}
               </LedgerCell>
             </LedgerRow>
           ))}
         </Ledger>
       )}
 
-      <InviteSheet open={inviting} onClose={close} onSecret={(value) => { close(); setSecret({ label: 'Invite link', value }); void qc.invalidateQueries({ queryKey: ['audit'] }) }} />
-      <RoleSheet key={action?.m.id} action={action?.kind === 'role' ? action : null} onClose={close} onDone={() => { close(); void refresh() }} />
+      <InviteSheet roles={rolesFor(owner)} open={inviting} onClose={close} onSecret={(value) => { close(); setSecret({ label: 'Invite link', value }); void qc.invalidateQueries({ queryKey: ['audit'] }) }} />
+      <RoleSheet roles={rolesFor(owner)} key={action?.m.id} action={action?.kind === 'role' ? action : null} onClose={close} onDone={() => { close(); void refresh() }} />
       <ExpirySheet key={action?.m.id} action={action?.kind === 'expiry' ? action : null} onClose={close} onDone={() => { close(); void refresh() }} />
       <RotateSheet action={action?.kind === 'rotate' ? action : null} onClose={close} onSecret={(value, name) => { close(); setSecret({ label: `New token for ${name}`, value }) }} />
       <RemoveSheet key={action?.m.id} action={action?.kind === 'remove' ? action : null} onClose={close} onDone={(msg) => { close(); setNotice(msg); void refresh() }} />
@@ -69,7 +77,7 @@ export function Members() {
   )
 }
 
-function InviteSheet({ open, onClose, onSecret }: { open: boolean; onClose: () => void; onSecret: (link: string) => void }) {
+function InviteSheet({ roles, open, onClose, onSecret }: { roles: string[]; open: boolean; onClose: () => void; onSecret: (link: string) => void }) {
   const [role, setRole] = useState('member')
   const [days, setDays] = useState(7)
   const make = useMutation({ mutationFn: () => api.invite(role, days), onSuccess: (r) => onSecret(`${location.origin}/join?code=${r.code}`) })
@@ -77,7 +85,7 @@ function InviteSheet({ open, onClose, onSecret }: { open: boolean; onClose: () =
     <Sheet open={open} onClose={onClose} title="Invite someone">
       <form onSubmit={(e) => { e.preventDefault(); make.mutate() }}>
         <label htmlFor="inv-role">Role</label>
-        <select id="inv-role" value={role} onChange={(e) => setRole(e.target.value)}>{ROLES.map((r) => <option key={r}>{r}</option>)}</select>
+        <select id="inv-role" value={role} onChange={(e) => setRole(e.target.value)}>{roles.map((r) => <option key={r}>{r}</option>)}</select>
         <label htmlFor="inv-days">Link works for (days)</label>
         <input id="inv-days" type="number" min={1} max={365} value={days} onChange={(e) => setDays(Math.min(365, Math.max(1, Number(e.target.value) || 1)))} />
         {make.isError && <p className="problem" role="alert">{make.error.message}</p>}
@@ -90,14 +98,14 @@ function InviteSheet({ open, onClose, onSecret }: { open: boolean; onClose: () =
   )
 }
 
-function RoleSheet({ action, onClose, onDone }: { action: Action | null; onClose: () => void; onDone: () => void }) {
+function RoleSheet({ roles, action, onClose, onDone }: { roles: string[]; action: Action | null; onClose: () => void; onDone: () => void }) {
   const [role, setRole] = useState('')
   const m = action?.m
   const save = useMutation({ mutationFn: () => api.patchMember(m!.id, { role: (role || m!.role) as 'viewer' }), onSuccess: onDone })
   return (
     <Confirm open={!!action} onOpenChange={(o) => !o && onClose()} title={`Change the role of ${m?.name ?? ''}`} yes="Change role" busy={save.isPending} onYes={() => save.mutate()}>
       <label htmlFor="new-role">New role</label>
-      <select id="new-role" value={role || m?.role} onChange={(e) => setRole(e.target.value)}>{ROLES.map((r) => <option key={r}>{r}</option>)}</select>
+      <select id="new-role" value={role || m?.role} onChange={(e) => setRole(e.target.value)}>{roles.map((r) => <option key={r}>{r}</option>)}</select>
       {save.isError && <p className="problem" role="alert">{save.error.message}</p>}
     </Confirm>
   )
